@@ -1,99 +1,64 @@
-# Ticketing System - Backend
+# Ticketing System - Frontend
 
-REST API for a seat-based event ticketing platform (football matches, concerts and similar events). Built with NestJS, Prisma and PostgreSQL.
+React frontend for a seat-based event ticketing platform. Customers browse events, pick exact seats, pay (demo) and get QR-code tickets. Staff use a separate admin panel to manage events and seating and to validate tickets at the gate.
 
-Companion frontend: [ticke8s](https://github.com/iminyibrooks-bot/ticke8s)
+Companion API: [ticke8s-backend](https://github.com/iminyibrooks-bot/ticke8s-backend)
 
 ## Features
 
-- Registration and login with JWT, passwords hashed with bcrypt
-- Role-based access control (`ADMIN`, `CUSTOMER`) using guards and a `@Roles()` decorator
-- Events with seating sections; seats are generated automatically (rows x seats per row)
-- Seat selection: buyers pick exact seats, and a seat can never be sold twice
-- Orders with a demo payment step (no real money moves)
-- Tickets with unique codes (rendered as QR codes by the frontend); the gate scan only accepts tickets from paid orders and marks them used
-- Admin stats: events, seats taken, paid and pending orders, tickets scanned
+**Customer site**
+- Event list as ticket-stub cards with the starting price
+- Seat picker: a grid per section, taken seats greyed out, a running summary of chosen seats and the total
+- Reserve seats, then a demo payment step
+- Ticket boxes with a QR code, shown once the order is paid; used tickets are stamped; printable layout
+
+**Admin panel** (separate login at `/admin/login`, own navigation)
+- Dashboard with sales numbers
+- Events: create, edit and delete
+- Seating: add, edit and delete sections per event, with sold and free counts
+- Validate tickets: scan a QR code with the camera, or type the code as a fallback
 
 ## Tech stack
 
-NestJS (TypeScript), Prisma 7 with the `@prisma/adapter-pg` driver adapter, PostgreSQL, JWT (`@nestjs/jwt`), `bcryptjs`, `class-validator` and `class-transformer`.
+React, TypeScript, Vite, React Router, `qrcode.react` (QR generation) and `html5-qrcode` (camera scanning). Styling is plain CSS with no UI library: square corners, system fonts, one green accent.
 
 ## Getting started
 
-Requirements: Node 22+ and PostgreSQL.
+Requirements: Node 22+ and the [backend](https://github.com/iminyibrooks-bot/ticke8s-backend) running locally.
 
-Install dependencies:
+Install and start:
 
     npm install
+    npm run dev
 
-Create a database and user (example):
+The app runs at http://localhost:5173 and talks to the API at http://localhost:3000. The API address is set at the top of `src/api.ts`.
 
-    sudo -u postgres psql -c "CREATE USER ticketing WITH PASSWORD 'choose-a-password';"
-    sudo -u postgres psql -c "ALTER USER ticketing CREATEDB;"
-    sudo -u postgres psql -c "CREATE DATABASE ticketing_db OWNER ticketing;"
+## Routes
 
-`CREATEDB` is needed because `prisma migrate dev` uses a temporary shadow database.
+| Route | Who | Page |
+| --- | --- | --- |
+| / | everyone | Event list |
+| /events/:id | everyone | Seat picker (login needed to reserve) |
+| /login, /register | everyone | Customer sign in and sign up |
+| /tickets | customers | Orders, demo payment and QR tickets |
+| /admin/login | staff | Admin sign in (rejects non-admin accounts) |
+| /admin | admin | Dashboard |
+| /admin/events | admin | Manage events |
+| /admin/seating | admin | Manage sections and seats |
+| /admin/validate | admin | Validate tickets at the gate |
 
-Create your environment file and fill it in (generate a secret with `openssl rand -hex 32`):
+To make an admin account, see the backend README.
 
-    cp .env.example .env
+## Notes
 
-Create the tables and generate the Prisma client:
+- Login tokens are stored in the browser's `localStorage` and are dropped automatically once they expire.
+- Browsers only allow camera access on `localhost` or HTTPS, so the QR scanner needs a deployed HTTPS site to work from a phone.
+- Real access control happens on the backend. The admin panel hides things in the interface, but the API checks roles on every request.
 
-    npx prisma migrate dev
-    npx prisma generate
+## Roadmap
 
-The generated client lives in `src/generated/prisma` and is not committed, so run `npx prisma generate` after cloning.
-
-Start the server:
-
-    npm run start:dev
-
-The API runs at http://localhost:3000.
-
-### Making an admin
-
-Register through `POST /auth/register`, then promote the account:
-
-    psql -h localhost -U ticketing -d ticketing_db -c "UPDATE \"User\" SET role = 'ADMIN' WHERE email = 'you@example.com';"
-
-Log in again afterwards, because the role is stored inside the token.
-
-## API overview
-
-| Method | Route | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | /auth/register | public | Create a customer account, returns a JWT |
-| POST | /auth/login | public | Log in, returns a JWT |
-| GET | /auth/me | logged in | Current user from the token |
-| GET | /events | public | List events with their sections |
-| GET | /events/:id | public | Event with sections and seat availability |
-| POST | /events | admin | Create an event |
-| PATCH | /events/:id | admin | Edit an event |
-| DELETE | /events/:id | admin | Delete an event (blocked once tickets are sold) |
-| POST | /events/:id/ticket-types | admin | Add a section (name, price, rows, seatsPerRow) and generate its seats |
-| PATCH | /events/ticket-types/:id | admin | Edit a section's name or price |
-| DELETE | /events/ticket-types/:id | admin | Delete a section (blocked once seats are sold) |
-| POST | /orders | logged in | Reserve seats with `{ "seatIds": [1, 2] }` (max 10) |
-| GET | /orders/mine | logged in | Your orders and tickets |
-| POST | /orders/:id/pay | order owner | Demo payment, marks the order PAID |
-| POST | /orders/:id/cancel | order owner | Cancel an unpaid order and free its seats |
-| POST | /tickets/validate | admin | Gate scan with `{ "code": "..." }` |
-| GET | /admin/stats | admin | Dashboard numbers |
-
-## Design decisions
-
-- **No double-booked seats.** `Ticket.seatId` is unique, so the database itself rejects a second ticket for the same seat, even when two requests race. The violation is returned as a 409.
-- **Atomic purchases.** Seat checks and order creation run in a single Prisma transaction, so a failed purchase leaves nothing behind.
-- **Atomic gate scans.** One conditional `updateMany` flips a ticket from VALID to USED only if its order is PAID, so two scanners cannot both accept the same ticket.
-- **Mass-assignment protection.** A global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` stops extra fields such as `role` from reaching the code.
-- **Roles live in the JWT.** A role change only takes effect after the user logs in again.
-
-## Known limitations and roadmap
-
-- Payment is a demo; real M-Pesa (Daraja) integration is planned
-- Unpaid orders hold their seats indefinitely; they need an expiry
-- Guest checkout (buying without an account) is planned
-- Multiple organizers with event ownership and commission tracking are planned
-- CORS is open for local development and should be restricted to the frontend domain before deploying
-- Login rate limiting and a seed command for the first admin are still to do
+- Read the API address from an environment variable instead of the hard-coded URL
+- Guest checkout, so buyers do not need an account
+- Real M-Pesa payments instead of the demo payment
+- Multiple organizers, each managing their own events
+- Deployment (frontend and backend) so phone camera scanning can be tested over HTTPS
