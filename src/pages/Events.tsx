@@ -25,7 +25,7 @@ export default function Events() {
 
   return (
     <>
-      <div className="hero">
+      <div className="hero hero-home">
         <h1>Upcoming events</h1>
         <p>Choose your match, choose your seat.</p>
       </div>

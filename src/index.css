@@ -1,7 +1,7 @@
 :root {
   --paper: #f4f0e6;
   --card: #fbf9f3;
-  --ink: #161616;
+  --ink: #4a463f;
   --muted: #6b675e;
   --accent: #14532d;
   --danger: #8b1a1a;
@@ -278,4 +278,30 @@ td button { margin: 0 6px 0 0; padding: 4px 10px; font-size: 12px; }
   .container { margin: 0; max-width: none; }
   .box { border: none; padding: 0; }
   .ticket { break-inside: avoid; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat { background: var(--card); border: 1px solid var(--ink); padding: 16px; }
+.stat .num { font-family: var(--serif); font-size: 36px; line-height: 1.1; }
+.stat .label { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.stat.accent { background: var(--accent); color: var(--paper); }
+.stat.accent .label { color: #cfc9ba; }
+
+.hero {
+  background:
+    linear-gradient(rgba(22, 22, 22, 0.3), rgba(22, 22, 22, 0.3)),
+    url('/hero-bg.jpg') center / cover no-repeat;
+}
+
+.hero-home {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background:
+    linear-gradient(rgba(22, 22, 22, 0.3), rgba(22, 22, 22, 0.3)),
+    url('/home-bg.jpg') center / cover no-repeat;
+}
+@media (max-width: 640px) {
+  .hero-home { min-height: 170px; }
 }

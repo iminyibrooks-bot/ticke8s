@@ -11,6 +11,7 @@ import AdminLayout from './pages/admin/AdminLayout';
 import AdminEvents from './pages/admin/AdminEvents';
 import AdminSeating from './pages/admin/AdminSeating';
 import AdminValidate from './pages/admin/AdminValidate';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import NotFound from './pages/NotFound';
 
 function CustomerLayout({ user, onLogout }: { user: User | null; onLogout: () => void }) {
@@ -62,7 +63,8 @@ export default function App() {
     <Routes>
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminEvents />} />
+        <Route index element={<AdminDashboard />} />
+        <Route path="events" element={<AdminEvents />} />
         <Route path="seating" element={<AdminSeating />} />
         <Route path="validate" element={<AdminValidate />} />
       </Route>

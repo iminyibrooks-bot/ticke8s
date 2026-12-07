@@ -18,7 +18,8 @@ export default function AdminLayout() {
     <>
       <div className="nav admin">
         <strong style={{ color: '#fff' }}>Admin Panel</strong>
-        <Link to="/admin">Events</Link>
+        <Link to="/admin">Dashboard</Link>
+        <Link to="/admin/events">Events</Link>
         <Link to="/admin/seating">Seating</Link>
         <Link to="/admin/validate">Validate tickets</Link>
         <span className="spacer" />
