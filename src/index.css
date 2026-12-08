@@ -305,3 +305,14 @@ td button { margin: 0 6px 0 0; padding: 4px 10px; font-size: 12px; }
 @media (max-width: 640px) {
   .hero-home { min-height: 170px; }
 }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 24px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.brand .ball { width: 1.05em; height: 1.05em; margin: 0 1px; }

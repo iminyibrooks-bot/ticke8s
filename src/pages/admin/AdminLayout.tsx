@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { getUser, setToken } from '../../api';
+import Brand from '../../components/Brand';
 
 export default function AdminLayout() {
   const user = getUser();
@@ -17,7 +18,7 @@ export default function AdminLayout() {
   return (
     <>
       <div className="nav admin">
-        <strong style={{ color: '#fff' }}>Admin Panel</strong>
+        <Brand /><span style={{ color: '#cfc9ba', fontSize: 12, letterSpacing: 2, textTransform: 'uppercase' }}>Admin</span>
         <Link to="/admin">Dashboard</Link>
         <Link to="/admin/events">Events</Link>
         <Link to="/admin/seating">Seating</Link>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { getUser, setToken } from './api';
+import Brand from './components/Brand';
 import type { User } from './api';
 import Events from './pages/Events';
 import EventDetail from './pages/EventDetail';
@@ -18,7 +19,7 @@ function CustomerLayout({ user, onLogout }: { user: User | null; onLogout: () =>
   return (
     <>
       <div className="nav">
-        <strong style={{ color: '#fff' }}>Ticketing</strong>
+        <Brand />
         <Link to="/">Events</Link>
         {user && <Link to="/tickets">My tickets</Link>}
         <span className="spacer" />
